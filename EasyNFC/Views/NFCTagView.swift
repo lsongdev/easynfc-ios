@@ -137,8 +137,11 @@ struct NFCTagView: View {
         guard !appManager.isCardPreview else { return }
         Task {
             do { try await nfcService.write(records: tag.records) }
-            catch where error.isNFCCancellation { return }
-            catch { appManager.showAlert(title: "NFC Error", message: error.localizedDescription) }
+            catch {
+                if let alert = NFCFailure.presentation(for: error, writing: true) {
+                    appManager.showAlert(title: alert.title, message: alert.message)
+                }
+            }
         }
     }
 }

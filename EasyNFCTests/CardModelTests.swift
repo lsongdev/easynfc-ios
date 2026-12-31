@@ -1,7 +1,19 @@
 import XCTest
+import CoreExtendedNFC
 @testable import EasyNFC
 
 final class CardModelTests: XCTestCase {
+    func testSessionErrorPresentation() {
+        XCTAssertNil(NFCFailure.presentation(for: NFCError.userCanceled, writing: false))
+        XCTAssertNil(NFCFailure.presentation(for: CancellationError(), writing: true))
+        let error = NFCError.sessionInvalidated("Session invalidated unexpectedly")
+        let alert = NFCFailure.presentation(for: error, writing: false)
+        XCTAssertEqual(alert?.title, "Scan Interrupted")
+        XCTAssertTrue(alert?.message.contains("Session invalidated unexpectedly") == true)
+        XCTAssertEqual(NFCFailure.presentation(for: NFCError.sessionTimeout, writing: false)?.title, "NFC Timeout")
+        XCTAssertTrue(NFCFailure.presentation(for: error, writing: true)?.message.contains("Check the tag's contents") == true)
+    }
+
     func testDraftIdentityAndPersistence() throws {
         let first = NFCTag(), second = NFCTag()
         XCTAssertNotEqual(first.id, second.id)

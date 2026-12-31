@@ -90,8 +90,11 @@ struct NFCMainView: View {
     private func handleReadNFC() {
         Task {
             do { scannedTag = try await nfcService.read() }
-            catch where error.isNFCCancellation { return }
-            catch { appManager.showAlert(title: "NFC Error", message: error.localizedDescription) }
+            catch {
+                if let alert = NFCFailure.presentation(for: error, writing: false) {
+                    appManager.showAlert(title: alert.title, message: alert.message)
+                }
+            }
         }
     }
 
