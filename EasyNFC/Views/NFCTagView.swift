@@ -87,7 +87,7 @@ struct NFCTagView: View {
     }
 
     private var ndefSection: some View {
-        Section("Records (\(tag.records.count))") {
+        Section {
             ForEach(tag.records) { record in
                 NavigationLink {
                     RecordDetailView(record: record) { updated in
@@ -102,9 +102,20 @@ struct NFCTagView: View {
                 }
             }
             .onDelete { tag.records.remove(atOffsets: $0) }
-            Button { showingAddRecord = true } label: { Label("Add Record", systemImage: "plus.circle") }
             Button { writeToTag() } label: { Label("Write to Tag", systemImage: "wave.3.right") }
                 .disabled(tag.records.isEmpty)
+        } header: {
+            HStack {
+                Text("Records (\(tag.records.count))")
+                Spacer()
+                Button { showingAddRecord = true } label: {
+                    Image(systemName: "plus")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(.tint)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Add record")
+            }
         }
     }
 
