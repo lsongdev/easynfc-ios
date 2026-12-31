@@ -92,11 +92,9 @@ struct NFCTagView: View {
     private var amiiboSection: some View {
         Section("Amiibo") {
             if let entry = tag.amiibo {
-                HStack {
-                    Spacer()
-                    CardArtwork(tag: tag, size: 180)
-                    Spacer()
-                }
+                CardArtwork(tag: tag, size: 230, decorated: false)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 6)
                 LabeledContent("Character", value: entry.character)
                 LabeledContent("Game series", value: entry.gameSeries)
                 LabeledContent("Amiibo series", value: entry.amiiboSeries)

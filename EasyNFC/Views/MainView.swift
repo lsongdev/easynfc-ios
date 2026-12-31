@@ -149,6 +149,7 @@ struct CardRow: View {
 struct CardArtwork: View {
     let tag: NFCTag
     let size: CGFloat
+    var decorated = true
 
     var body: some View {
         AsyncImage(url: tag.amiibo?.imageURL) { phase in
@@ -161,7 +162,12 @@ struct CardArtwork: View {
             }
         }
         .frame(width: size, height: size)
-        .background(tag.cardCategory.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+        .background {
+            if decorated && tag.amiibo?.imageURL == nil {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(tag.cardCategory.color.opacity(0.12))
+            }
+        }
         .accessibilityHidden(true)
     }
 }
