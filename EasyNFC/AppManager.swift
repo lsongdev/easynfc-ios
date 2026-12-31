@@ -9,8 +9,8 @@ class AppManager: ObservableObject {
     @AppStorage("colorScheme") var colorSchemeMode: ColorSchemeMode = .system
     @AppStorage("appTintColor") var appTintColor: AppTintColor = .green
     @AppStorage("appFontDesign") var appFontDesign: AppFontDesign = .standard
-    @AppStorage("appFontSize") var appFontSize: AppFontSize = .xlarge
-    @AppStorage("appFontWidth") var appFontWidth: AppFontWidth = .expanded
+    @AppStorage("appFontSize") var appFontSize: AppFontSize = .large
+    @AppStorage("appFontWidth") var appFontWidth: AppFontWidth = .standard
     
     // MARK: - 发布的状态属性
     @Published var savedTags: [NFCTag] = []
@@ -28,7 +28,21 @@ class AppManager: ObservableObject {
     private let savedTagsKey = "nfc-tags"
     
     // MARK: - 初始化
+    var isCardPreview: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("--preview-cards")
+        #else
+        return false
+        #endif
+    }
+
     private init() {
+        #if DEBUG
+        if isCardPreview {
+            savedTags = NFCTag.previewCards
+            return
+        }
+        #endif
         loadSavedTags()
     }
     
@@ -66,6 +80,7 @@ class AppManager: ObservableObject {
     
     /// 将标签数组保存到 UserDefaults
     private func saveTags() {
+        guard !isCardPreview else { return }
         do {
             let data = try JSONEncoder().encode(savedTags)
             UserDefaults.standard.set(data, forKey: savedTagsKey)

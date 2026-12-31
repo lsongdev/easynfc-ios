@@ -2,157 +2,145 @@ import CoreExtendedNFC
 import SwiftUI
 import SwiftUIX
 
-// MARK: - Main View
 struct NFCMainView: View {
     private var nfcService = NFCService.shared
-    
     @ObservedObject private var appManager = AppManager.shared
     @State private var showingWelcome = false
     @State private var showCreateSheet = false
     @State private var showingSettings = false
     @State private var searchText = ""
-    @State private var scannedTag: NFCTag? = nil
-    
+    @State private var scannedTag: NFCTag?
+    @State private var path: [UUID] = []
+    @State private var didAppear = false
+
     var filteredTags: [NFCTag] {
-        if searchText.isEmpty {
-            return appManager.savedTags
-        }
+        guard !searchText.isEmpty else { return appManager.savedTags }
         return appManager.savedTags.filter { tag in
-            tag.serialNumber.lowercased().contains(searchText.lowercased()) ||
-            tag.family.localizedCaseInsensitiveContains(searchText) ||
-            tag.specification.localizedCaseInsensitiveContains(searchText) ||
-            tag.name.localizedCaseInsensitiveContains(searchText)
+            [tag.name, tag.applicationType, tag.family, tag.specification, tag.listReference ?? "", tag.summary?.issuer ?? ""]
+                .contains { $0.localizedCaseInsensitiveContains(searchText) }
         }
     }
-    
+
     var body: some View {
-        NavigationStack {
-            
+        NavigationStack(path: $path) {
             List {
-                ForEach(filteredTags) { tag in
-                    NavigationLink(destination: NFCTagView(tag: tag)) {
-                        tagRow(tag: tag)
+                Section {
+                    ForEach(filteredTags) { tag in
+                        NavigationLink(value: tag.id) { CardRow(tag: tag) }
                     }
+                    .onDelete(perform: deleteItems)
+                } header: {
+                    if appManager.isCardPreview { Text("Preview · Sample cards") }
                 }
-                .onDelete(perform: deleteItems)
-                
-                if appManager.savedTags.isEmpty {
+                if filteredTags.isEmpty {
                     EmptyStateView(
-                        title: "No Saved Cards",
+                        title: searchText.isEmpty ? "No Saved Cards" : "No Matching Cards",
                         systemImage: "tag.slash",
-                        description: "Press [+] to Scan or create a new tag to get started"
+                        description: searchText.isEmpty ? "Scan a card or create an NDEF draft." : "Try another search."
                     )
                 }
             }
-            .searchable(text: $searchText)
             .listStyle(.insetGrouped)
-            .navigationTitle(appManager.appName)
-            .navigationBarItems(trailing: HStack {
-                addButton
-                settingsButton
-            })
-            .sheet(isPresented: $showingSettings) {
-                SettingsView()
-                    .presentationDetents([.medium,.large])
-                    .presentationDragIndicator(.hidden)
-            }
-            .sheet(isPresented: $showingWelcome) {
-                WelcomeView()
-                    .interactiveDismissDisabled()
-            }
-            .sheet(isPresented: $showCreateSheet) {
-                NavigationView {
-                    NFCTagView()
+            .navigationTitle("Cards")
+            .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search cards")
+            .toolbar {
+                ToolbarItemGroup(placement: .navigationBarTrailing) {
+                    Button(action: handleReadNFC) { Image(systemName: "wave.3.right") }
+                        .accessibilityLabel("Scan card")
+                        .disabled(appManager.isCardPreview)
+                    Button { showCreateSheet = true } label: { Image(systemName: "plus") }
+                        .accessibilityLabel("Create NDEF draft")
+                    Button { showingSettings = true } label: { Image(systemName: "gearshape") }
+                        .accessibilityLabel("Settings")
                 }
             }
-            .sheet(item: $scannedTag) { tag in
-                NavigationView {
+            .navigationDestination(for: UUID.self) { id in
+                if let tag = appManager.savedTags.first(where: { $0.id == id }) {
                     NFCTagView(tag: tag)
                 }
             }
+            .sheet(isPresented: $showingSettings) {
+                SettingsView().presentationDetents([.medium, .large]).presentationDragIndicator(.hidden)
+            }
+            .sheet(isPresented: $showingWelcome) { WelcomeView().interactiveDismissDisabled() }
+            .sheet(isPresented: $showCreateSheet) { NavigationStack { NFCTagView(isModal: true) } }
+            .sheet(item: $scannedTag) { tag in NavigationStack { NFCTagView(tag: tag, isModal: true) } }
             .onAppear {
-                showingWelcome = appManager.savedTags.isEmpty
+                guard !didAppear else { return }
+                didAppear = true
+                showingWelcome = appManager.savedTags.isEmpty && !appManager.isCardPreview
+                #if DEBUG
+                if appManager.isCardPreview, let index = ProcessInfo.processInfo.arguments.firstIndex(of: "--preview-detail"),
+                   ProcessInfo.processInfo.arguments.indices.contains(index + 1),
+                   let category = CardCategory(rawValue: ProcessInfo.processInfo.arguments[index + 1]),
+                   let tag = appManager.savedTags.first(where: { $0.cardCategory == category }) {
+                    path = [tag.id]
+                }
+                #endif
             }
-            .alert(appManager.alertTitle, isPresented: $appManager.showingAlert) {
-                Button("OK", role: .cancel) { }
-            } message: {
-                Text(appManager.alertMessage)
-            }
-            .tint(appManager.appTintColor.getColor())
-            .fontDesign(appManager.appFontDesign.getFontDesign())
-            .fontWidth(appManager.appFontWidth.getFontWidth())
-            .environment(\.dynamicTypeSize, appManager.appFontSize.getFontSize())
-            .preferredColorScheme(appManager.colorSchemeMode.getColorScheme())
+            .alert(appManager.alertTitle, isPresented: $appManager.showingAlert) { Button("OK", role: .cancel) {} } message: { Text(appManager.alertMessage) }
         }
+        .tint(appManager.appTintColor.getColor())
+        .fontDesign(appManager.appFontDesign.getFontDesign())
+        .fontWidth(appManager.isCardPreview ? .standard : appManager.appFontWidth.getFontWidth())
+        .environment(\.dynamicTypeSize, appManager.isCardPreview ? .large : appManager.appFontSize.getFontSize())
+        .preferredColorScheme(appManager.colorSchemeMode.getColorScheme())
     }
-    
-    private var addButton: some View {
-        Menu {
-            Button(action: handleReadNFC) {
-                Label("Scan Card", systemImage: "wave.3.left")
-            }
-            
-            Button(action: { showCreateSheet = true }) {
-                Label("Create NDEF Draft", systemImage: "plus")
-            }
-        } label: {
-            Image(systemName: "plus")
-                .fontWeight(.semibold)
-        }
-    }
-    
-    private var settingsButton: some View {
-        Button {
-            showingSettings = true
-        } label: {
-            Image(systemName: "gear")
-        }
-    }
-    
-    // MARK: - Helper Methods
-    
+
     private func handleReadNFC() {
         Task {
-            do {
-                let tag = try await nfcService.read()
-                await MainActor.run {
-                    scannedTag = tag
-                }
-            } catch where error.isNFCCancellation {
-                return
-            } catch {
-                // Handle other errors
-                await MainActor.run {
-                    appManager.showAlert(
-                        title: "Error",
-                        message: "An unexpected error occurred: \(error.localizedDescription)"
-                    )
-                }
-            }
+            do { scannedTag = try await nfcService.read() }
+            catch where error.isNFCCancellation { return }
+            catch { appManager.showAlert(title: "NFC Error", message: error.localizedDescription) }
         }
-    }
-    
-    func tagRow(tag: NFCTag) -> some View {
-        HStack(alignment: .top, spacing: 12) {
-            Image(systemName: tag.canEditNDEF ? "tag.fill" : "rectangle.portrait")
-                .font(.title2).foregroundStyle(.tint)
-                .frame(width: 32)
-            VStack(alignment: .leading, spacing: 4) {
-                Text(tag.name).font(.headline)
-                Text("\(tag.applicationType) · \(tag.family)")
-                    .font(.subheadline).foregroundStyle(.secondary)
-                Text(tag.specification).font(.caption).foregroundStyle(.secondary)
-                if !tag.serialNumber.isEmpty {
-                    Text("UID: \(tag.serialNumber)").font(.caption.monospaced()).foregroundStyle(.secondary)
-                }
-                if tag.canEditNDEF { Text("\(tag.records.count) records").font(.caption) }
-            }
-            Spacer()
-        }.padding(.vertical, 5)
     }
 
     private func deleteItems(at offsets: IndexSet) {
         let selected = offsets.map { filteredTags[$0] }
         selected.forEach(appManager.deleteTag)
+    }
+}
+
+extension CardCategory {
+    var icon: String {
+        switch self {
+        case .ndef: return "tag.fill"
+        case .transit: return "tram.fill"
+        case .payment: return "creditcard.fill"
+        case .passport: return "book.closed.fill"
+        case .unknown: return "rectangle.portrait"
+        }
+    }
+    var color: Color {
+        switch self {
+        case .ndef: return .green
+        case .transit: return .blue
+        case .payment: return .purple
+        case .passport: return .brown
+        case .unknown: return .secondary
+        }
+    }
+}
+
+struct CardRow: View {
+    let tag: NFCTag
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: tag.cardCategory.icon)
+                .font(.title3.weight(.medium))
+                .foregroundStyle(tag.cardCategory.color)
+                .frame(width: 42, height: 42)
+                .background(tag.cardCategory.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+            VStack(alignment: .leading, spacing: 3) {
+                Text(tag.name.isEmpty ? tag.applicationType : tag.name).font(.headline)
+                Text([tag.applicationType, tag.family, tag.specification].filter { $0 != "Unknown" }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary)
+                    .lineLimit(2)
+                Text([tag.listReference, tag.summary?.issuer, tag.canEditNDEF ? "\(tag.records.count) records" : nil].compactMap { $0 }.joined(separator: " · "))
+                    .font(.caption).foregroundStyle(.secondary).lineLimit(2)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 6)
     }
 }

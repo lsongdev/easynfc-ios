@@ -41,6 +41,7 @@ final class NFCService {
                 catch NFCError.tagNotSupported { status = .unsupported }
                 switch status {
                 case .unsupported: card.supportsNDEF = false
+                    card.category = .unknown
                 case let .readOnly(capacity):
                     card.supportsNDEF = true; card.isWritable = false; card.memorySize = capacity
                 case let .readWrite(capacity):
@@ -50,6 +51,7 @@ final class NFCService {
                     card.records = try await ndef.readNativeNDEF()?.records.map(NFCRecord.init(from:)) ?? []
                 }
             }
+            if card.supportsNDEF != true { card.category = .unknown }
             try Task.checkCancellation()
             manager.setAlertMessage("Card read successfully")
             manager.invalidate()

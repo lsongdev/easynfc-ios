@@ -15,7 +15,8 @@
 
 ## Features
 
-- Unified card library: scan a card, show detected technology and UID, and store named local records.
+- Unified card library with separate application category and detected chip technology. NDEF records can be edited; other categories use read-only summary sections.
+- In Debug builds, pass `--preview-cards` to show fictional NDEF, transit, payment and passport summaries without touching saved data. Optionally pass `--preview-detail ndef` (or `transit`, `payment`, `passport`) to open a sample detail. Real specialized-card data acquisition is not part of this UI preview.
 - Standard NDEF drafts, reading and writing through [swift-nfc](https://github.com/lsongdev/swift-nfc).
 - Card details expose NDEF editing only when supported. Other cards are information-only; protected card data is not collected by the general scanner.
 - Existing saved JSON records are migrated to separate local UUIDs and scanned UIDs. Unknown NDEF record bytes are preserved.

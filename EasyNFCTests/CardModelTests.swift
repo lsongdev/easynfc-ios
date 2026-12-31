@@ -39,6 +39,17 @@ final class CardModelTests: XCTestCase {
         XCTAssertEqual(copy.libraryRecord?.type, opaque.rawType)
     }
 
+    func testSpecializedCardCategoryIsIndependentOfUID() throws {
+        var card = NFCTag()
+        card.category = .payment
+        card.summary = CardSummary(issuer: "Example Bank", maskedReference: "•••• 1234")
+        XCTAssertFalse(card.canEditNDEF)
+        XCTAssertEqual(card.listReference, "•••• 1234")
+        let decoded = try JSONDecoder().decode(NFCTag.self, from: JSONEncoder().encode(card))
+        XCTAssertEqual(decoded.cardCategory, .payment)
+        XCTAssertEqual(decoded.summary, card.summary)
+    }
+
     func testCardWithoutNDEFIsInformationOnly() {
         var tag = NFCTag()
         tag.uid = Data([1, 2, 3])

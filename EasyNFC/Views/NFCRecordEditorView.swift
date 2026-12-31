@@ -1,5 +1,6 @@
 import SwiftUI
 import SwiftUIX
+import CoreExtendedNFC
 
 // Define the URL prefix structure with DisplayName
 struct URIPrefix {
@@ -32,6 +33,22 @@ struct NFCRecordEditorView: View {
     @State private var content = ""
     @State private var languageCode = "en"
     
+    init(record: NFCRecord = NFCRecord(), onSave: @escaping (NFCRecord) -> Void) {
+        _record = State(initialValue: record)
+        self.onSave = onSave
+        guard let value = record.libraryRecord else { return }
+        switch value.parsedPayload {
+        case let .text(language, text):
+            _languageCode = State(initialValue: language)
+            _content = State(initialValue: text)
+        case let .uri(uri):
+            _content = State(initialValue: uri)
+        case let .mime(_, data):
+            _content = State(initialValue: String(data: data, encoding: .utf8) ?? "")
+        default: break
+        }
+    }
+
     // Map URI prefixes to URIPrefix objects, using specialURLTypes when available
     private var allURLTypes: [URIPrefix] {
         let standardPrefixes = NFCTag.uriPrefixes.map { prefix -> URIPrefix in

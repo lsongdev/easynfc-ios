@@ -51,6 +51,15 @@ struct NFCRecord: Identifiable, Codable {
         return true
     }
 
+    var canEdit: Bool {
+        guard let value = libraryRecord else { return false }
+        switch value.parsedPayload {
+        case .text, .uri: return value.typeNameFormat == .wellKnown
+        case .mime: return String(data: payload, encoding: .utf8) != nil
+        default: return false
+        }
+    }
+
     private mutating func replace(with record: NDEFRecord) {
         format = record.typeNameFormat.rawValue
         type = String(data: record.type, encoding: .utf8) ?? record.type.hexString

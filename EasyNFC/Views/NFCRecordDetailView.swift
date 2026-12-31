@@ -9,7 +9,14 @@ import SwiftUIX
 
 // 记录详情视图
 struct RecordDetailView: View {
-    let record: NFCRecord
+    @State private var record: NFCRecord
+    @State private var showingEditor = false
+    var onSave: ((NFCRecord) -> Void)?
+
+    init(record: NFCRecord, onSave: ((NFCRecord) -> Void)? = nil) {
+        _record = State(initialValue: record)
+        self.onSave = onSave
+    }
     
     var body: some View {
         List {
@@ -75,5 +82,16 @@ struct RecordDetailView: View {
         .listStyle(InsetGroupedListStyle())
         .navigationTitle("Record Details")
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            if onSave != nil && record.canEdit {
+                ToolbarItem(placement: .navigationBarTrailing) { Button("Edit") { showingEditor = true } }
+            }
+        }
+        .sheet(isPresented: $showingEditor) {
+            NFCRecordEditorView(record: record) { updated in
+                record = updated
+                onSave?(updated)
+            }
+        }
     }
 }
