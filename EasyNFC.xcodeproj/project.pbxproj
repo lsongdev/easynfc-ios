@@ -579,7 +579,7 @@
 			repositoryURL = "https://github.com/lsongdev/swift-nfc.git";
 			requirement = {
 				kind = revision;
-				revision = db7f8300f1d8c01131d325adb7b500c5673d3bd8;
+				revision = 66666ba61e1a7cf4a75344d0b1d5dd06e906e30a;
 			};
 		};
 		976E17E22D7AB74D000DE31A /* XCRemoteSwiftPackageReference "swift-uix" */ = {

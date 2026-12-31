@@ -15,7 +15,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/lsongdev/swift-nfc.git",
       "state" : {
-        "revision" : "db7f8300f1d8c01131d325adb7b500c5673d3bd8"
+        "revision" : "66666ba61e1a7cf4a75344d0b1d5dd06e906e30a"
       }
     },
     {
