@@ -131,7 +131,7 @@ struct CardRow: View {
     let tag: NFCTag
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            CardArtwork(tag: tag, size: tag.cardCategory == .amiibo ? 58 : 42)
+            CardArtwork(tag: tag, size: 48)
             VStack(alignment: .leading, spacing: 3) {
                 Text(tag.name.isEmpty ? tag.applicationType : tag.name).font(.headline)
                 Text([tag.applicationType, tag.chipDescription, tag.specification].filter { $0 != "Unknown" }.joined(separator: " · "))
