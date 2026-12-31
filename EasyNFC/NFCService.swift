@@ -8,6 +8,7 @@ final class NFCService {
     static let shared = NFCService()
     private let manager = NFCSessionManager()
     private var busy = false
+    private var amiiboCatalog: [AmiiboInfo]?
     private let logger = Logger(subsystem: "me.lsong.easynfc", category: "NFCSession")
 
     private init() {}
@@ -59,10 +60,40 @@ final class NFCService {
                 }
             }
             if card.supportsNDEF != true { card.category = .unknown }
+            var publicModelID: String?
+            // Only the detected Type 2 family is eligible for the optional product probe.
+            if transport is MiFareTransport, info.type == .mifareUltralight {
+                phase = "identifying-type2-chip"
+                card.nfcForumType = "Type 2"
+                if let version = try await optionalMetadata({ try await CoreExtendedNFC.getUltralightVersion(transport: transport) }),
+                   let chip = Type2Chip(version: version) {
+                    card.chipModel = chip.type.description
+                    card.tagFamily = chip.type.family.description
+                    card.chipUserMemoryBytes = chip.userBytes
+                    // For non-NDEF NTAG215 only, read the public collectible model
+                    // identifier, not a memory dump or application/save-game data.
+                    // No authentication and no write operations.
+                    if chip.type == .ntag215, card.supportsNDEF == false {
+                        phase = "reading-public-model-identifier"
+                        if let id = try await optionalMetadata({ try await CoreExtendedNFC.fastReadUltralightPages(
+                            from: 21, to: 22, transport: transport
+                        ) }), id.count == 8 {
+                            publicModelID = id.hexString
+                        }
+                    }
+                }
+            }
             try Task.checkCancellation()
             manager.setAlertMessage("Card read successfully")
             manager.invalidate()
             logger.notice("NFC read finished")
+            // Finish the RF session before doing any catalogue work. Download only
+            // the public catalogue and match locally; never transmit UID/tag bytes.
+            if let publicModelID, let entry = await lookupAmiibo(publicModelID) {
+                card.category = .amiibo
+                card.amiibo = entry
+                card.name = entry.name
+            }
             return card
         } catch {
             let failure = manager.invalidateAfterFailure(error)
@@ -70,6 +101,33 @@ final class NFCService {
                 logger.notice("NFC read failed: phase=\(phase, privacy: .public) category=\(alert.title, privacy: .public)")
             }
             throw failure
+        }
+    }
+
+    private func optionalMetadata<T>(_ read: () async throws -> T) async throws -> T? {
+        do { return try await read() }
+        catch NFCError.invalidResponse(_) { return nil }
+        catch NFCError.unsupportedOperation(_) { return nil }
+        catch NFCError.tagNotSupported { return nil }
+        // CoreNFC reports NAK/unsupported optional commands as connection loss.
+        // The main card read has already completed; retain that information.
+        catch NFCError.tagConnectionLost { return nil }
+        catch NFCError.tagLocked { return nil }
+    }
+
+    private func lookupAmiibo(_ id: String) async -> AmiiboInfo? {
+        if let amiiboCatalog { return AmiiboInfo.match(id, in: amiiboCatalog) }
+        do {
+            let url = URL(string: "https://amiiboapi.org/api/amiibo/")!
+            let (data, response) = try await URLSession.shared.data(for: URLRequest(url: url, timeoutInterval: 8))
+            guard (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+            struct CatalogResponse: Decodable { let amiibo: [AmiiboInfo] }
+            let catalog = try JSONDecoder().decode(CatalogResponse.self, from: data).amiibo
+            amiiboCatalog = catalog
+            return AmiiboInfo.match(id, in: catalog)
+        } catch {
+            logger.notice("Public Amiibo catalogue unavailable")
+            return nil
         }
     }
 
@@ -127,5 +185,26 @@ struct NFCFailure: Equatable {
         default:
             return .init(title: "NFC Error", message: error.localizedDescription)
         }
+    }
+}
+
+/// Nominal user memory for confirmed, recognised Type 2 products.
+/// Not free space, NDEF payload capacity, or a write permission.
+struct Type2Chip {
+    let type: CardType
+    let userBytes: Int
+
+    init?(version: UltralightVersionResponse) {
+        guard version.header == 0, version.vendorID == 4,
+              version.majorVersion == 1, version.protocolType == 3 else { return nil }
+        switch version.cardType {
+        case .ntag210, .mifareUltralightEV1_MF0UL11: userBytes = 48
+        case .ntag212, .mifareUltralightEV1_MF0UL21: userBytes = 128
+        case .ntag213: userBytes = 144
+        case .ntag215: userBytes = 504
+        case .ntag216: userBytes = 888
+        default: return nil
+        }
+        type = version.cardType
     }
 }

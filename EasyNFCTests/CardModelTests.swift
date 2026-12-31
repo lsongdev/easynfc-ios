@@ -70,6 +70,46 @@ final class CardModelTests: XCTestCase {
         XCTAssertEqual(tag.applicationType, "Card")
     }
 
+    func testConfirmedChipCapacityIsNotNDEFCapacity() throws {
+        // Public product version metadata, not data from a physical tag.
+        let version = try UltralightVersionResponse(data: Data([0, 4, 4, 2, 1, 0, 0x11, 3]))
+        let chip = try XCTUnwrap(Type2Chip(version: version))
+        XCTAssertEqual(chip.type, .ntag215)
+        XCTAssertEqual(chip.userBytes, 504)
+        let unknown = try UltralightVersionResponse(data: Data([0, 4, 4, 2, 9, 0, 0x11, 3]))
+        XCTAssertNil(Type2Chip(version: unknown))
+        var card = NFCTag()
+        card.uid = Data([1, 2, 3])
+        card.supportsNDEF = false
+        card.chipModel = chip.type.description
+        card.chipUserMemoryBytes = chip.userBytes
+        let copy = try JSONDecoder().decode(NFCTag.self, from: JSONEncoder().encode(card))
+        XCTAssertEqual(copy.chipUserMemoryBytes, 504)
+        XCTAssertEqual(copy.memorySize, 0)
+        XCTAssertFalse(copy.canEditNDEF)
+        XCTAssertEqual(copy.cardCategory, .unknown)
+    }
+
+    func testAmiiboCatalogueMatchingAndPersistence() throws {
+        let image = URL(string: "https://raw.githubusercontent.com/8bitDream/AmiiboAPI/master/images/example.png")!
+        let entry = AmiiboInfo(head: "00000000", tail: "00000102", name: "Example", character: "Example",
+                              amiiboSeries: "Series", gameSeries: "Game", type: "Figure", image: image)
+        XCTAssertEqual(AmiiboInfo.match("0000000000000102", in: [entry]), entry)
+        XCTAssertNil(AmiiboInfo.match("FFFFFFFFFFFFFFFF", in: [entry]))
+        XCTAssertNil(AmiiboInfo.match(entry.modelID, in: [entry, entry]))
+        XCTAssertEqual(entry.imageURL, image)
+        var card = NFCTag()
+        card.uid = Data([1, 2, 3])
+        card.supportsNDEF = false
+        card.category = .amiibo
+        card.amiibo = entry
+        let copy = try JSONDecoder().decode(NFCTag.self, from: JSONEncoder().encode(card))
+        XCTAssertEqual(copy.amiibo, entry)
+        XCTAssertEqual(copy.cardCategory, .amiibo)
+        XCTAssertFalse(copy.canEditNDEF)
+        XCTAssertEqual(copy.listReference, entry.modelID)
+    }
+
     func testRecordRoundTripAndSize() throws {
         var record = NFCRecord()
         record.writeText("Hello 世界", language: "en")

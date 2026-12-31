@@ -20,14 +20,10 @@ struct NFCTagView: View {
         List {
             Section {
                 HStack(spacing: 12) {
-                    Image(systemName: tag.cardCategory.icon)
-                        .font(.title3.weight(.medium))
-                        .foregroundStyle(tag.cardCategory.color)
-                        .frame(width: 42, height: 42)
-                        .background(tag.cardCategory.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+                    CardArtwork(tag: tag, size: 42)
                     VStack(alignment: .leading, spacing: 3) {
                         TextField("Card name", text: $tag.name).font(.headline)
-                        Text([tag.applicationType, tag.family, tag.specification].filter { $0 != "Unknown" }.joined(separator: " · "))
+                        Text([tag.applicationType, tag.chipDescription, tag.specification].filter { $0 != "Unknown" }.joined(separator: " · "))
                             .font(.caption).foregroundStyle(.secondary)
                     }
                 }
@@ -44,24 +40,31 @@ struct NFCTagView: View {
                 summarySection(title: "Payment card", issuerLabel: "Issuer", referenceLabel: "Masked number")
             case .passport:
                 summarySection(title: "Passport", issuerLabel: "Document", referenceLabel: "Masked reference")
+            case .amiibo:
+                amiiboSection
             case .unknown:
                 Section("Capabilities") {
-                    Text("Card information only. No standard NDEF application detected.")
+                    LabeledContent("NDEF", value: tag.supportsNDEF == false ? "Not detected" : "Unknown")
+                    Text("Chip information only. No supported application identified.")
                         .foregroundStyle(.secondary)
                 }
             }
             Section("Card information") {
                 LabeledContent("Type", value: tag.applicationType)
                 if !tag.tagFamily.isEmpty { LabeledContent("Chip family", value: tag.family) }
+                if let model = tag.chipModel { LabeledContent("Chip model", value: model) }
+                if let type = tag.nfcForumType { LabeledContent("NFC Forum type", value: type) }
+                if let bytes = tag.chipUserMemoryBytes { LabeledContent("Chip user memory", value: "\(bytes) B") }
                 if !tag.isoStandard.isEmpty { LabeledContent("Protocol", value: tag.specification) }
-                if !tag.uid.isEmpty && (tag.cardCategory == .ndef || tag.cardCategory == .unknown) {
+                if !tag.uid.isEmpty && (tag.cardCategory == .ndef || tag.cardCategory == .unknown || tag.cardCategory == .amiibo) {
                     LabeledContent("UID", value: tag.serialNumber)
                 }
                 if tag.memorySize > 0 { LabeledContent("NDEF capacity", value: "\(tag.memorySize) B") }
-                if let writable = tag.isWritable { LabeledContent("Writable", value: writable ? "Yes" : "No") }
+                if let writable = tag.isWritable { LabeledContent("NDEF writable", value: writable ? "Yes" : "No") }
                 if tag.canEditNDEF { LabeledContent("Used", value: "\(tag.usedSize) B") }
             }
             Section {
+                LabeledContent("Saved", value: tag.displayTime)
                 Button { showingExport = true } label: { Label("Export to File", systemImage: "square.and.arrow.up") }
             }
         }
@@ -83,6 +86,25 @@ struct NFCTagView: View {
         .shareFile(isPresented: $showingExport, document: (try? JSONEncoder().encode(tag)) ?? Data(), filename: "\(appManager.appName)-\(tag.name).json")
         .onAppear {
             if tag.name.isEmpty { tag.name = tag.uid.isEmpty ? "New NDEF draft" : "\(tag.family) card" }
+        }
+    }
+
+    private var amiiboSection: some View {
+        Section("Amiibo") {
+            if let entry = tag.amiibo {
+                HStack {
+                    Spacer()
+                    CardArtwork(tag: tag, size: 180)
+                    Spacer()
+                }
+                LabeledContent("Character", value: entry.character)
+                LabeledContent("Game series", value: entry.gameSeries)
+                LabeledContent("Amiibo series", value: entry.amiiboSeries)
+                LabeledContent("Type", value: entry.type)
+                LabeledContent("Model ID", value: entry.modelID)
+                Text("Matched to the public AmiiboAPI catalogue. Model identification is not authenticity verification.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
         }
     }
 

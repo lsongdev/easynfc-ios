@@ -16,7 +16,7 @@ struct NFCMainView: View {
     var filteredTags: [NFCTag] {
         guard !searchText.isEmpty else { return appManager.savedTags }
         return appManager.savedTags.filter { tag in
-            [tag.name, tag.applicationType, tag.family, tag.specification, tag.listReference ?? "", tag.summary?.issuer ?? ""]
+            [tag.name, tag.applicationType, tag.chipDescription, tag.specification, tag.listReference ?? "", tag.summary?.issuer ?? "", tag.amiibo?.character ?? "", tag.amiibo?.amiiboSeries ?? ""]
                 .contains { $0.localizedCaseInsensitiveContains(searchText) }
         }
     }
@@ -111,6 +111,7 @@ extension CardCategory {
         case .transit: return "tram.fill"
         case .payment: return "creditcard.fill"
         case .passport: return "book.closed.fill"
+        case .amiibo: return "gamecontroller.fill"
         case .unknown: return "rectangle.portrait"
         }
     }
@@ -120,6 +121,7 @@ extension CardCategory {
         case .transit: return .blue
         case .payment: return .purple
         case .passport: return .brown
+        case .amiibo: return .orange
         case .unknown: return .secondary
         }
     }
@@ -129,21 +131,37 @@ struct CardRow: View {
     let tag: NFCTag
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            Image(systemName: tag.cardCategory.icon)
-                .font(.title3.weight(.medium))
-                .foregroundStyle(tag.cardCategory.color)
-                .frame(width: 42, height: 42)
-                .background(tag.cardCategory.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+            CardArtwork(tag: tag, size: tag.cardCategory == .amiibo ? 58 : 42)
             VStack(alignment: .leading, spacing: 3) {
                 Text(tag.name.isEmpty ? tag.applicationType : tag.name).font(.headline)
-                Text([tag.applicationType, tag.family, tag.specification].filter { $0 != "Unknown" }.joined(separator: " · "))
+                Text([tag.applicationType, tag.chipDescription, tag.specification].filter { $0 != "Unknown" }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary)
                     .lineLimit(2)
-                Text([tag.listReference, tag.summary?.issuer, tag.canEditNDEF ? "\(tag.records.count) records" : nil].compactMap { $0 }.joined(separator: " · "))
+                Text([tag.listReference, tag.amiibo?.amiiboSeries ?? tag.summary?.issuer, tag.canEditNDEF ? "\(tag.records.count) records" : nil].compactMap { $0 }.joined(separator: " · "))
                     .font(.caption).foregroundStyle(.secondary).lineLimit(2)
             }
             Spacer(minLength: 0)
         }
         .padding(.vertical, 6)
+    }
+}
+
+struct CardArtwork: View {
+    let tag: NFCTag
+    let size: CGFloat
+
+    var body: some View {
+        AsyncImage(url: tag.amiibo?.imageURL) { phase in
+            if case let .success(image) = phase {
+                image.resizable().scaledToFit().padding(3)
+            } else {
+                Image(systemName: tag.cardCategory.icon)
+                    .font(.title3.weight(.medium))
+                    .foregroundStyle(tag.cardCategory.color)
+            }
+        }
+        .frame(width: size, height: size)
+        .background(tag.cardCategory.color.opacity(0.12), in: RoundedRectangle(cornerRadius: 12))
+        .accessibilityHidden(true)
     }
 }
