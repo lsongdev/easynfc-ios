@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		200059EA57251DD5B68657DB /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C4E5CC1D7E829E6869194F33 /* Foundation.framework */; };
+		3A173C0D107011938D932ABB /* CardModelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A25E5B31191D0FF733F9608 /* CardModelTests.swift */; };
 		3A7CA69929616DAB00363E59 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3A7CA69829616DAB00363E59 /* MainView.swift */; };
 		3A7CA69B29616DAC00363E59 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3A7CA69A29616DAC00363E59 /* Assets.xcassets */; };
 		976E17E42D7AB74D000DE31A /* SwiftUIX in Frameworks */ = {isa = PBXBuildFile; productRef = 976E17E32D7AB74D000DE31A /* SwiftUIX */; };
@@ -22,13 +24,26 @@
 		97FDDD612D79638A00FFB7E9 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97FDDD5F2D79638A00FFB7E9 /* SettingsView.swift */; };
 		97FDDD622D79638A00FFB7E9 /* AboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97FDDD5D2D79638A00FFB7E9 /* AboutView.swift */; };
 		97FDDD642D7965A600FFB7E9 /* GeneralView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97FDDD632D7965A600FFB7E9 /* GeneralView.swift */; };
+		ABCD00000000000000000003 /* CoreExtendedNFC in Frameworks */ = {isa = PBXBuildFile; productRef = ABCD00000000000000000002 /* CoreExtendedNFC */; };
 /* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D856CFDC83788DC5106D60C1 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 3A7CA68B29616DAB00363E59 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 3A7CA69229616DAB00363E59;
+			remoteInfo = EasyNFC;
+		};
+/* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
 		3A7CA69329616DAB00363E59 /* EasyNFC.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = EasyNFC.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		3A7CA69829616DAB00363E59 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
 		3A7CA69A29616DAC00363E59 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		3A7CA69C29616DAC00363E59 /* EasyNFC.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = EasyNFC.entitlements; sourceTree = "<group>"; };
+		7A25E5B31191D0FF733F9608 /* CardModelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CardModelTests.swift; sourceTree = "<group>"; };
+		9724595F192DA0755F35F3E7 /* EasyNFCTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = EasyNFCTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		977BB7A22D7872490089A9EF /* AppManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppManager.swift; sourceTree = "<group>"; };
 		977BB7A62D7875D10089A9EF /* NFCRecordEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NFCRecordEditorView.swift; sourceTree = "<group>"; };
 		9790EAA32D70D1E400E007C0 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
@@ -42,6 +57,7 @@
 		97FDDD5D2D79638A00FFB7E9 /* AboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AboutView.swift; sourceTree = "<group>"; };
 		97FDDD5F2D79638A00FFB7E9 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		97FDDD632D7965A600FFB7E9 /* GeneralView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GeneralView.swift; sourceTree = "<group>"; };
+		C4E5CC1D7E829E6869194F33 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,6 +66,15 @@
 			buildActionMask = 2147483647;
 			files = (
 				976E17E42D7AB74D000DE31A /* SwiftUIX in Frameworks */,
+				ABCD00000000000000000003 /* CoreExtendedNFC in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		861E7F023E0927A01FC50557 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				200059EA57251DD5B68657DB /* Foundation.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -62,6 +87,7 @@
 				3A7CA69529616DAB00363E59 /* EasyNFC */,
 				3A7CA69429616DAB00363E59 /* Products */,
 				3ADDA130296B35640096CC30 /* Frameworks */,
+				80CC9C96340FB504D0351694 /* EasyNFCTests */,
 			);
 			sourceTree = "<group>";
 		};
@@ -69,6 +95,7 @@
 			isa = PBXGroup;
 			children = (
 				3A7CA69329616DAB00363E59 /* EasyNFC.app */,
+				9724595F192DA0755F35F3E7 /* EasyNFCTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -91,8 +118,26 @@
 		3ADDA130296B35640096CC30 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				46E0EF8670573EBC82BFE5A2 /* iOS */,
 			);
 			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		46E0EF8670573EBC82BFE5A2 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				C4E5CC1D7E829E6869194F33 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		80CC9C96340FB504D0351694 /* EasyNFCTests */ = {
+			isa = PBXGroup;
+			children = (
+				7A25E5B31191D0FF733F9608 /* CardModelTests.swift */,
+			);
+			name = EasyNFCTests;
+			path = EasyNFCTests;
 			sourceTree = "<group>";
 		};
 		977BB7AC2D788E960089A9EF /* Views */ = {
@@ -137,10 +182,29 @@
 			name = EasyNFC;
 			packageProductDependencies = (
 				976E17E32D7AB74D000DE31A /* SwiftUIX */,
+				ABCD00000000000000000002 /* CoreExtendedNFC */,
 			);
 			productName = EasyNFC;
 			productReference = 3A7CA69329616DAB00363E59 /* EasyNFC.app */;
 			productType = "com.apple.product-type.application";
+		};
+		3AC8E139210ED6D189261DF6 /* EasyNFCTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 733AAE66C5A05373382AE63C /* Build configuration list for PBXNativeTarget "EasyNFCTests" */;
+			buildPhases = (
+				3E5FF5FB0EB3B703AEC2B2C0 /* Sources */,
+				861E7F023E0927A01FC50557 /* Frameworks */,
+				B1527404E893F540A8C0E7BE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				A8988516462AFAAF25E8F6BB /* PBXTargetDependency */,
+			);
+			name = EasyNFCTests;
+			productName = EasyNFCTests;
+			productReference = 9724595F192DA0755F35F3E7 /* EasyNFCTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
@@ -168,12 +232,14 @@
 			mainGroup = 3A7CA68A29616DAB00363E59;
 			packageReferences = (
 				976E17E22D7AB74D000DE31A /* XCRemoteSwiftPackageReference "swift-uix" */,
+				ABCD00000000000000000001 /* XCRemoteSwiftPackageReference "swift-nfc" */,
 			);
 			productRefGroup = 3A7CA69429616DAB00363E59 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				3A7CA69229616DAB00363E59 /* EasyNFC */,
+				3AC8E139210ED6D189261DF6 /* EasyNFCTests */,
 			);
 		};
 /* End PBXProject section */
@@ -184,6 +250,13 @@
 			buildActionMask = 2147483647;
 			files = (
 				3A7CA69B29616DAC00363E59 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1527404E893F540A8C0E7BE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -210,7 +283,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		3E5FF5FB0EB3B703AEC2B2C0 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3A173C0D107011938D932ABB /* CardModelTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A8988516462AFAAF25E8F6BB /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = EasyNFC;
+			target = 3A7CA69229616DAB00363E59 /* EasyNFC */;
+			targetProxy = D856CFDC83788DC5106D60C1 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		3A7CA6A029616DAC00363E59 /* Debug */ = {
@@ -416,6 +506,41 @@
 			};
 			name = Release;
 		};
+		5A176AD9371101CF958A69DC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+				PRODUCT_BUNDLE_IDENTIFIER = me.lsong.easynfc.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/EasyNFC.app/EasyNFC";
+			};
+			name = Debug;
+		};
+		AE3DF42F5526C3CF4FD79EB6 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.6;
+				PRODUCT_BUNDLE_IDENTIFIER = me.lsong.easynfc.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/EasyNFC.app/EasyNFC";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -437,9 +562,26 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		733AAE66C5A05373382AE63C /* Build configuration list for PBXNativeTarget "EasyNFCTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AE3DF42F5526C3CF4FD79EB6 /* Release */,
+				5A176AD9371101CF958A69DC /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		ABCD00000000000000000001 /* XCRemoteSwiftPackageReference "swift-nfc" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/lsongdev/swift-nfc.git";
+			requirement = {
+				kind = revision;
+				revision = db7f8300f1d8c01131d325adb7b500c5673d3bd8;
+			};
+		};
 		976E17E22D7AB74D000DE31A /* XCRemoteSwiftPackageReference "swift-uix" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/lsongdev/swift-uix.git";
@@ -455,6 +597,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 976E17E22D7AB74D000DE31A /* XCRemoteSwiftPackageReference "swift-uix" */;
 			productName = SwiftUIX;
+		};
+		ABCD00000000000000000002 /* CoreExtendedNFC */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = ABCD00000000000000000001 /* XCRemoteSwiftPackageReference "swift-nfc" */;
+			productName = CoreExtendedNFC;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

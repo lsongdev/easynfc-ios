@@ -21,7 +21,7 @@ struct RecordDetailView: View {
             
             Section(header: Text("Content")) {
                 VStack(alignment: .leading, spacing: 4) {
-                    if record.type == "U" {
+                    if record.isURI {
                         if let url = URL(string: record.displayContent) {
                             Link(destination: url) {
                                 HStack {

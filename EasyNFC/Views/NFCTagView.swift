@@ -5,6 +5,7 @@
 //  Created by Lsong on 2/28/25.
 //
 import SwiftUI
+import CoreExtendedNFC
 import SwiftUIX
 
 // MARK: - Tag Detail View
@@ -15,20 +16,20 @@ struct NFCTagView: View {
     @State private var showingAddRecord: Bool = false
     @State private var tag: NFCTag
     @State private var showingExport: Bool = false
-    
+
     private var nfcService = NFCService.shared
-    
+
     // Initialize with a tag
     init(tag: NFCTag = NFCTag()) {
         _tag = State(initialValue: tag)
     }
-    
+
     var body: some View {
         List {
             Section("Information") {
                 InputField("Name", text: $tag.name)
                 if !tag.serialNumber.isEmpty {
-                    LabeledText(label: "Identifier", value: tag.serialNumber)
+                    LabeledText(label: "UID", value: tag.serialNumber)
                 }
                 if !tag.isoStandard.isEmpty {
                     LabeledText(label: "Specification", value: tag.specification)
@@ -36,11 +37,9 @@ struct NFCTagView: View {
                 if !tag.tagFamily.isEmpty {
                     LabeledText(label: "Family", value: tag.family)
                 }
-                if !tag.manufacturer.isEmpty {
-                    LabeledText(label: "Manufacturer", value: tag.manufacturer)
-                }
+                LabeledText(label: "Application", value: tag.applicationType)
                 if tag.memorySize > 0 {
-                    LabeledText(label: "Memory Size", value: "\(tag.memorySize) bytes")
+                    LabeledText(label: "NDEF Capacity", value: "\(tag.memorySize) bytes")
                 }
                 if tag.usedSize > 0 {
                     LabeledText(label: "Used Space", value: "\(tag.usedSize) bytes")
@@ -48,42 +47,51 @@ struct NFCTagView: View {
                 if let isWritable = tag.isWritable {
                     LabeledText(label: "Writable", value:  isWritable ? "Yes" : "No", valueColor: isWritable ? .green : .red)
                 }
-                
+
             }
-            
-            Section(header: HStack {
-                Text("Records (\(tag.records.count))")
-                Spacer()
-                Button {
-                    showingAddRecord = true
-                } label: {
-                    Image(systemName: "plus")
-                }
-            }) {
-                ForEach(tag.records) { record in
-                    NavigationLink(destination: RecordDetailView(record: record)) {
-                        recordRow(record: record)
+
+            if tag.canEditNDEF {
+                Section(header: HStack {
+                    Text("Records (\(tag.records.count))")
+                    Spacer()
+                    Button {
+                        showingAddRecord = true
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }) {
+                    ForEach(tag.records) { record in
+                        NavigationLink(destination: RecordDetailView(record: record)) {
+                            recordRow(record: record)
+                        }
+                    }
+                    .onDelete { index in
+                        tag.records.remove(atOffsets: index)
+                    }
+
+                    if tag.records.isEmpty {
+                        Text("No records found")
+                            .foregroundColor(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .padding()
                     }
                 }
-                .onDelete { index in
-                    tag.records.remove(atOffsets: index)
-                }
-                
-                if tag.records.isEmpty {
-                    Text("No records found")
-                        .foregroundColor(.secondary)
-                        .frame(maxWidth: .infinity, alignment: .center)
-                        .padding()
+
+            } else {
+                Section("Capabilities") {
+                    Text("No standard NDEF application detected. Card information only.")
+                        .foregroundStyle(.secondary)
                 }
             }
-            
             Section {
-                Button {
-                    writeToTag()
-                } label: {
-                    Label("Write to Tag", systemImage: "pencil")
+                if tag.canEditNDEF {
+                    Button {
+                        writeToTag()
+                    } label: {
+                        Label("Write to Tag", systemImage: "pencil")
+                    }
+                    .disabled(tag.records.isEmpty)
                 }
-                .disabled(tag.records.isEmpty)
                 Button {
                     showingExport = true
                 } label: {
@@ -106,7 +114,7 @@ struct NFCTagView: View {
         }
         .shareFile(
             isPresented: $showingExport,
-            document: try! JSONEncoder().encode(tag),
+            document: (try? JSONEncoder().encode(tag)) ?? Data(),
             filename: "\(appManager.appName)-\(tag.name).json"
         )
         .onAppear {
@@ -117,7 +125,7 @@ struct NFCTagView: View {
             }
         }
     }
-    
+
     func recordRow(record: NFCRecord) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(record.displayType)
@@ -129,24 +137,18 @@ struct NFCTagView: View {
         }
         .padding(.vertical, 4)
     }
-    
+
     private func saveTag() {
         tag.timestamp = Date()
         appManager.saveTag(tag)
     }
-    
+
     private func writeToTag() {
         Task {
             do {
                 try await nfcService.write(records: tag.records)
-            } catch let error as NFCServiceError {
-                // Handle specific NFC errors
-                await MainActor.run {
-                    AppManager.shared.showAlert(
-                        title: "NFC Error",
-                        message: error.localizedDescription
-                    )
-                }
+            } catch where error.isNFCCancellation {
+                return
             } catch {
                 // Handle other errors
                 await MainActor.run {
@@ -158,7 +160,7 @@ struct NFCTagView: View {
             }
         }
     }
-    
+
     var cancelButton: some View {
         Button("Cancel") {
             dismiss()

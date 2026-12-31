@@ -1,6 +1,23 @@
 {
-  "originHash" : "b5ed597e0db40fb8a165ddee95abfa18ee419aa0acb2ed67900c30ce6d29c9b2",
+  "originHash" : "ebc347188bf693aea75bbba961d159d4ce234b91fd27eccb7994b6ec35c8f00e",
   "pins" : [
+    {
+      "identity" : "openssl-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Lakr233/openssl-spm.git",
+      "state" : {
+        "revision" : "163584b11ee6610dcd6be594c136103d31b6afb8",
+        "version" : "4.1.1"
+      }
+    },
+    {
+      "identity" : "swift-nfc",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/lsongdev/swift-nfc.git",
+      "state" : {
+        "revision" : "db7f8300f1d8c01131d325adb7b500c5673d3bd8"
+      }
+    },
     {
       "identity" : "swift-uix",
       "kind" : "remoteSourceControl",

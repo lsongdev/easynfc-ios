@@ -1,4 +1,4 @@
-import CoreNFC
+import CoreExtendedNFC
 import SwiftUI
 import SwiftUIX
 
@@ -19,7 +19,9 @@ struct NFCMainView: View {
         }
         return appManager.savedTags.filter { tag in
             tag.serialNumber.lowercased().contains(searchText.lowercased()) ||
-            tag.manufacturer.lowercased().contains(searchText.lowercased())
+            tag.family.localizedCaseInsensitiveContains(searchText) ||
+            tag.specification.localizedCaseInsensitiveContains(searchText) ||
+            tag.name.localizedCaseInsensitiveContains(searchText)
         }
     }
     
@@ -36,7 +38,7 @@ struct NFCMainView: View {
                 
                 if appManager.savedTags.isEmpty {
                     EmptyStateView(
-                        title: "No Saved Tags",
+                        title: "No Saved Cards",
                         systemImage: "tag.slash",
                         description: "Press [+] to Scan or create a new tag to get started"
                     )
@@ -87,11 +89,11 @@ struct NFCMainView: View {
     private var addButton: some View {
         Menu {
             Button(action: handleReadNFC) {
-                Label("Scan NFC Tag", systemImage: "wave.3.left")
+                Label("Scan Card", systemImage: "wave.3.left")
             }
             
             Button(action: { showCreateSheet = true }) {
-                Label("Create New Tag", systemImage: "plus")
+                Label("Create NDEF Draft", systemImage: "plus")
             }
         } label: {
             Image(systemName: "plus")
@@ -116,22 +118,9 @@ struct NFCMainView: View {
                 await MainActor.run {
                     scannedTag = tag
                 }
-            } catch let error as NFCServiceError {
-                // Handle specific NFC errors
-                switch error {
-                case .userCanceled:
-                    return
-                default:
-                    print(error.localizedDescription)
-                }
-                await MainActor.run {
-                    appManager.showAlert(
-                        title: "NFC Error",
-                        message: error.localizedDescription
-                    )
-                }
+            } catch where error.isNFCCancellation {
+                return
             } catch {
-                print(error.localizedDescription)
                 // Handle other errors
                 await MainActor.run {
                     appManager.showAlert(
@@ -144,32 +133,26 @@ struct NFCMainView: View {
     }
     
     func tagRow(tag: NFCTag) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(tag.name)
-                .font(.headline)
-            
-            HStack {
-                Text(tag.manufacturer)
-                    .font(.subheadline)
-                    .foregroundColor(.secondary)
-                
-                Spacer()
-                
-                Text(tag.displayTime)
-                    .font(.caption)
-                    .foregroundColor(.secondary)
+        HStack(alignment: .top, spacing: 12) {
+            Image(systemName: tag.canEditNDEF ? "tag.fill" : "rectangle.portrait")
+                .font(.title2).foregroundStyle(.tint)
+                .frame(width: 32)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(tag.name).font(.headline)
+                Text("\(tag.applicationType) · \(tag.family)")
+                    .font(.subheadline).foregroundStyle(.secondary)
+                Text(tag.specification).font(.caption).foregroundStyle(.secondary)
+                if !tag.serialNumber.isEmpty {
+                    Text("UID: \(tag.serialNumber)").font(.caption.monospaced()).foregroundStyle(.secondary)
+                }
+                if tag.canEditNDEF { Text("\(tag.records.count) records").font(.caption) }
             }
-            
-            Text("\(tag.records.count) records")
-                .font(.caption)
-                .foregroundColor(.blue)
-        }
-        .padding(.vertical, 4)
+            Spacer()
+        }.padding(.vertical, 5)
     }
-    
+
     private func deleteItems(at offsets: IndexSet) {
-        for index in offsets {
-            appManager.deleteTag(filteredTags[index])
-        }
+        let selected = offsets.map { filteredTags[$0] }
+        selected.forEach(appManager.deleteTag)
     }
 }

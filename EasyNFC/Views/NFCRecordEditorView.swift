@@ -150,6 +150,8 @@ struct NFCRecordEditorView: View {
                         mailtoUrl += "body=\(content.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) ?? "")"
                     }
                     record.writeLink(mailtoUrl)
+                case "facetime:":
+                    record.writeLink("facetime:" + email)
                 default:
                     // For standard URI prefixes
                     if NFCTag.uriPrefixes.contains(prefix) {
@@ -164,5 +166,6 @@ struct NFCRecordEditorView: View {
             onSave(record)
             dismiss()
         }
+        .disabled(record.type == "T" && languageCode.utf8.count > 63)
     }
 }

@@ -38,8 +38,10 @@ class AppManager: ObservableObject {
     /// - Parameter tag: 要保存的 NFC 标签
     func saveTag(_ tag: NFCTag) {
         // 检查是否已存在相同 ID 的标签
-        if let index = savedTags.firstIndex(where: { $0.id == tag.id }) {
-            savedTags[index] = tag
+        if let index = savedTags.firstIndex(where: { $0.id == tag.id || (!tag.uid.isEmpty && $0.uid == tag.uid && $0.isoStandard == tag.isoStandard) }) {
+            var updated = tag
+            updated.id = savedTags[index].id
+            savedTags[index] = updated
         } else {
             savedTags.append(tag)
         }
@@ -78,6 +80,7 @@ class AppManager: ObservableObject {
         
         do {
             savedTags = try JSONDecoder().decode([NFCTag].self, from: data)
+            saveTags()
         } catch {
             print("Error loading tags: \(error)")
         }
